@@ -1,0 +1,13 @@
+diff --git a/arch/x86/Makefile b/arch/x86/Makefile
+--- a/arch/x86/Makefile
++++ b/arch/x86/Makefile
+@@ -179,6 +179,9 @@
+ ifeq ($(CONFIG_X86_64_VERSION),1)
+         KBUILD_CFLAGS += -march=x86-64 -mtune=generic
+         KBUILD_RUSTFLAGS += -Ctarget-cpu=x86-64 -Ztune-cpu=generic
++else ifeq ($(CONFIG_X86_64_VERSION),2)
++        KBUILD_CFLAGS += -march=ivybridge -mtune=ivybridge
++        KBUILD_RUSTFLAGS += -Ctarget-cpu=ivybridge
+ else
+         KBUILD_CFLAGS +=-march=x86-64-v$(CONFIG_X86_64_VERSION)
+         KBUILD_RUSTFLAGS += -Ctarget-cpu=x86-64-v$(CONFIG_X86_64_VERSION)

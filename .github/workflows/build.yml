@@ -1,0 +1,85 @@
+name: Build linux-cachyos-lfbmq (7.4.0 / Ivy Bridge)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Free disk space on GitHub runner
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Build kernel inside Arch Linux container
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/work" \
+            archlinux:base-devel bash -euo pipefail -c '
+              pacman-key --init
+              pacman-key --populate archlinux
+              pacman -Syu --noconfirm bc binutils clang cpio gettext git glibc libelf libgcc llvm lld openssl pahole perl python rust rust-bindgen rust-src tar xxhash xz zlib zstd kmod
+
+              useradd -m builder
+              echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+
+              cp -a /work/{PKGBUILD,config,0001-prjc-cachy-lfbmq-7.4.patch,0002-ivybridge.patch} /home/builder/
+              chown -R builder:builder /home/builder
+
+              cd /home/builder
+              sudo -u builder env \
+                MAKEFLAGS="-j$(nproc)" \
+                _cachy_config=yes \
+                _cpusched=bmq \
+                _makenconfig=no \
+                _makexconfig=no \
+                _localmodcfg=no \
+                _use_current=no \
+                _cc_harder=yes \
+                _per_gov=no \
+                _tcp_bbr3=yes \
+                _HZ_ticks=1000 \
+                _tickrate=full \
+                _preempt=full \
+                _hugepage=always \
+                _processor_opt=generic_v2 \
+                _use_llvm_lto=none \
+                _build_zfs=no \
+                _build_nvidia_open=no \
+                _build_nvidia_580xx=no \
+                _build_r8125=no \
+                _build_debug=no \
+                makepkg -s --noconfirm
+
+              mkdir -p /work/out
+              cp ./*.pkg.tar.zst /work/out/
+              sha256sum /work/out/*.pkg.tar.zst > /work/out/SHA256SUMS
+              ls -lh /work/out/
+              cat /work/out/SHA256SUMS
+            '
+
+      - name: Upload kernel artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-cachyos-lfbmq-7.4.0-ivybridge
+          path: out/*
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v7.4.0-lfbmq-ivybridge-run${{ github.run_number }}"
+          gh release create "$TAG" out/* \
+            --title "linux-cachyos-lfbmq 7.4.0-1 (Ivy Bridge, GCC, full modules)" \
+            --notes "Experimental forward-port of Alfred Chen's LFBMQ (7.1.3) onto CachyOS 7.4-prjc (cachyos-7.4.0-5), tuned with -march=ivybridge -mtune=ivybridge -Ctarget-cpu=ivybridge, GCC -O3, full modules, no NVIDIA. NOTE: Upstream 7.1.x LFBMQ has open hang/suspend bug (#122), and sched_ext (scx_lavd) is disabled under SCHED_ALT. Keep a fallback kernel installed."
