@@ -9464,7 +9464,7 @@
 +#endif /* _KERNEL_SCHED_ALT_SCHED_H */
 --- /dev/null
 +++ b/kernel/sched/alt_topology.c
-@@ -0,0 +1,404 @@
+@@ -0,0 +1,403 @@
 +#ifdef ALT_SCHED_DEBUG
 +#define SCHED_DEBUG_INFO(...)	printk(KERN_INFO __VA_ARGS__)
 +#else
@@ -9664,8 +9664,7 @@
 +		preempt_disable();
 +		raw_spin_unlock(&src_rq->lock);
 +
-+		if (!stop_one_cpu_nowait(cpu, active_balance_cpu_stop, arg, &rq->active_balance_work))
-+			WRITE_ONCE(arg->active, 0);
++		stop_one_cpu_nowait(cpu, active_balance_cpu_stop, arg, &rq->active_balance_work);
 +
 +		preempt_enable();
 +		raw_spin_lock(&src_rq->lock);
