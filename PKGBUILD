@@ -150,9 +150,9 @@ _minor=0
 #_rcver=rc8
 pkgver=${_major}.${_minor}
 _tagrel=5
-pkgrel=1
+pkgrel=2
 _srcname=cachyos-${_major}.${_minor}-${_tagrel}
-pkgdesc='Linux LFBMQ (7.1 forward-port onto 7.4-prjc) + Cachy Sauce + Ivy Bridge tuned kernel'
+pkgdesc='Linux LFBMQ (audited v7.4-r0-lf2 forward-port) + Cachy Sauce + Ivy Bridge tuned kernel'
 _kernver="$pkgver-$pkgrel"
 _kernuname="${pkgver}-${_pkgsuffix}"
 arch=('x86_64')
@@ -448,7 +448,11 @@ prepare() {
     grep -q '^CONFIG_X86_64_VERSION=2$' .config || _die "CONFIG_X86_64_VERSION=2 missing!"
     ! grep -q '^CONFIG_SCHED_CLASS_EXT=y$' .config || _die "CONFIG_SCHED_CLASS_EXT should be disabled under SCHED_ALT!"
     grep -q 'march=ivybridge' arch/x86/Makefile || _die "ivybridge flag missing in arch/x86/Makefile!"
-    grep -q 'v7.4-r0-lf' kernel/sched/alt_core.c || _die "LFBMQ version string missing in alt_core.c!"
+    grep -q 'v7.4-r0-lf2' kernel/sched/alt_core.c || _die "LFBMQ v2 version string missing in alt_core.c!"
+    grep -q 'if (rf.lock)' kernel/sched/alt_core.c || _die "rt_mutex_setprio rf.lock guard missing!"
+    grep -q 'wake_cpu == READ_ONCE(p->wake_cpu)' kernel/sched/alt_core.h || _die "TASK_ON_RQ_WAKING wake_cpu fix missing!"
+    grep -q 'srq_try_dequeue_task' kernel/sched/alt_core.h || _die "srq_try_dequeue_task fix missing!"
+    grep -q 'sched_idle_mask_lock' kernel/sched/alt_topology.c || _die "sched_idle_mask_lock fix missing!"
 
 
     ### Prepared version
@@ -490,6 +494,16 @@ _sign_modules() {
 
 build() {
     cd "$_srcname"
+    echo "=== FAIL-FAST COMPILE: kernel/sched/ + touched core files ==="
+    make "${BUILD_FLAGS[@]}" -j"$(nproc)" \
+        kernel/sched/ \
+        kernel/workqueue.o \
+        kernel/exit.o \
+        kernel/locking/rtmutex.o \
+        kernel/sysctl.o \
+        fs/proc/base.o \
+        init/init_task.o
+    echo "=== FAIL-FAST COMPILE PASSED! Proceeding to full build ==="
     make "${BUILD_FLAGS[@]}" -j"$(nproc)" all
     make -C tools/bpf/bpftool vmlinux.h feature-clang-bpf-co-re=1
 
@@ -779,5 +793,5 @@ done
 
 b2sums=('ecfed7f5cef61be6de6b21d0c19100f978a7e6350731ae4a28c02d0d0613f16ecbec3ed1bd0c5bb05c7d119cfc22687f6a9b00d11672150eb96ff8cb070e35f3'
         '8c3d46ba9f6b83ca27a796374841254f02bd4600f58a78a9a07b88719996c3e546569cebab39611fc438ddb844aa54aa8968aed471acfa3530ae7c5eee19eea5'
-        '2ea388807e700b7b6bf505597a03e60b24cb8ff379cf1b40b3e1adeccc8ff62a8c011d5b937ed208acad038dee06cf7f8c22d6c54b8f941fdb90d772197a9458'
+        'b7240920056016ab8f1e72d325a2af5f7e78bf34da822b327c7f3b9227d9d19daaad223d87a868f0c03eaf5bb19d79dceb160f56c7fbf7ef4581809f460bfa4d'
         '22eeb875274d9bf1c3226f244cca29d87c68e6e4fbfd568bb3d309fe3df10aaa2f6453b1dad8b4cc3acc112bded0626b709ff16da7b797cbb8b2e2287ac798d1')

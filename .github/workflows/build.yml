@@ -63,7 +63,7 @@ jobs:
 
               mkdir -p /work/out
               cp ./*.pkg.tar.zst /work/out/
-              sha256sum /work/out/*.pkg.tar.zst > /work/out/SHA256SUMS
+              (cd /work/out && sha256sum *.pkg.tar.zst > SHA256SUMS)
               ls -lh /work/out/
               cat /work/out/SHA256SUMS
             '
@@ -81,5 +81,5 @@ jobs:
         run: |
           TAG="v7.4.0-lfbmq-ivybridge-run${{ github.run_number }}"
           gh release create "$TAG" out/* \
-            --title "linux-cachyos-lfbmq 7.4.0-1 (Ivy Bridge, GCC, full modules)" \
-            --notes "Experimental forward-port of Alfred Chen's LFBMQ (7.1.3) onto CachyOS 7.4-prjc (cachyos-7.4.0-5), tuned with -march=ivybridge -mtune=ivybridge -Ctarget-cpu=ivybridge, GCC -O3, full modules, no NVIDIA. NOTE: Upstream 7.1.x LFBMQ has open hang/suspend bug (#122), and sched_ext (scx_lavd) is disabled under SCHED_ALT. Keep a fallback kernel installed."
+            --title "linux-cachyos-lfbmq 7.4.0-2 (Ivy Bridge, GCC, full modules)" \
+            --notes "Audited v7.4-r0-lf2 forward-port of Alfred Chen's LFBMQ rebased onto official prjc_v7.4-r0 + CachyOS 7.4.0-5, tuned with -march=ivybridge -mtune=ivybridge -Ctarget-cpu=ivybridge, GCC -O3, full modules, no NVIDIA. Includes concurrency fixes for TASK_ON_RQ_WAKING lock spinlock deadlock, srq enqueue/dequeue race, ttwu_runnable lost wakeup / double-enqueue, mm_cid_fixup_task_to_cpu race, is_blocked/nr_iowait imbalance, rt_mutex_setprio/setscheduler rf.lock balance-callback guard, SMT idle mask lock, and task_call_func/wait_task_inactive."
