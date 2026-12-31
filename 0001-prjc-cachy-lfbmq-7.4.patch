@@ -10141,14 +10141,16 @@
  static void debugfs_fair_server_init(void)
  {
  	struct dentry *d_fair;
-@@ -626,6 +633,7 @@
- 		debugfs_create_file("period", 0644, d_cpu, (void *) cpu, &fair_server_period_fops);
- 	}
- }
+@@ -701,7 +708,8 @@
+ 	.llseek		= seq_lseek,
+ 	.release	= single_release,
+ };
+-#endif
++#endif /* CONFIG_FAIR_GROUP_SCHED */
 +#endif /* !CONFIG_SCHED_ALT */
  
- #ifdef CONFIG_FAIR_GROUP_SCHED
- static int cgroup_mode = 2;
+ static __init int sched_init_debug(void)
+ {
 @@ -709,14 +717,17 @@
  
  	debugfs_sched = debugfs_create_dir("sched", NULL);
@@ -10167,18 +10169,17 @@
  	debugfs_create_u32("latency_warn_ms", 0644, debugfs_sched, &sysctl_resched_latency_warn_ms);
  	debugfs_create_u32("latency_warn_once", 0644, debugfs_sched, &sysctl_resched_latency_warn_once);
  
-@@ -755,20 +766,25 @@
+@@ -755,7 +766,9 @@
  #endif
  
  	debugfs_create_file("debug", 0444, debugfs_sched, NULL, &sched_debug_fops);
 +#endif /* !CONFIG_SCHED_ALT */
  
++#ifndef CONFIG_SCHED_ALT
  #ifdef CONFIG_FAIR_GROUP_SCHED
  	debugfs_create_file("cgroup_mode", 0644, debugfs_sched, NULL, &sched_cgroup_fops);
  #endif
- 
-+#ifndef CONFIG_SCHED_ALT
- 	debugfs_fair_server_init();
+@@ -764,11 +777,14 @@
  #ifdef CONFIG_SCHED_CLASS_EXT
  	debugfs_ext_server_init();
  #endif
