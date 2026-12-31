@@ -453,6 +453,7 @@ prepare() {
     grep -q 'wake_cpu == READ_ONCE(p->wake_cpu)' kernel/sched/alt_core.h || _die "TASK_ON_RQ_WAKING wake_cpu fix missing!"
     grep -q 'srq_try_dequeue_task' kernel/sched/alt_core.h || _die "srq_try_dequeue_task fix missing!"
     grep -q 'sched_idle_mask_lock' kernel/sched/alt_topology.c || _die "sched_idle_mask_lock fix missing!"
+    awk '/DEFINE_MUTEX\(sched_domains_mutex\)/{d=NR} /#ifndef CONFIG_SCHED_ALT/{if (!g) g=NR} END{exit !(d && g && d < g)}' kernel/sched/topology.c || _die "sched_domains_mutex hidden under !CONFIG_SCHED_ALT!"
 
 
     ### Prepared version
@@ -503,7 +504,9 @@ build() {
         kernel/sysctl.o \
         fs/proc/base.o \
         init/init_task.o
-    echo "=== FAIL-FAST COMPILE PASSED! Proceeding to full build ==="
+    echo "=== FAIL-FAST LINK: vmlinux (catches linker errors before modules) ==="
+    make "${BUILD_FLAGS[@]}" -j"$(nproc)" vmlinux
+    echo "=== vmlinux LINKED CLEANLY! Proceeding to full build (bzImage + modules) ==="
     make "${BUILD_FLAGS[@]}" -j"$(nproc)" all
     make -C tools/bpf/bpftool vmlinux.h feature-clang-bpf-co-re=1
 
@@ -793,5 +796,5 @@ done
 
 b2sums=('ecfed7f5cef61be6de6b21d0c19100f978a7e6350731ae4a28c02d0d0613f16ecbec3ed1bd0c5bb05c7d119cfc22687f6a9b00d11672150eb96ff8cb070e35f3'
         '8c3d46ba9f6b83ca27a796374841254f02bd4600f58a78a9a07b88719996c3e546569cebab39611fc438ddb844aa54aa8968aed471acfa3530ae7c5eee19eea5'
-        '37db32ad020154ecff79aae6dd59424248b7ae59d42faa26e9029dec15cc09c5794fe92ab4968c1e3781a8c915ed87f84d0e2f9ce321067a6ce4b5dad88792a4'
+        '8c9ac831e623d23d373f9c18d77ad7b7c3c49c7e63ebba610f0c1899cfc1bdd974a5c820c55eee506626026bd60087c1086141e909b9e8d37e769f8ebde6def7'
         '22eeb875274d9bf1c3226f244cca29d87c68e6e4fbfd568bb3d309fe3df10aaa2f6453b1dad8b4cc3acc112bded0626b709ff16da7b797cbb8b2e2287ac798d1')
