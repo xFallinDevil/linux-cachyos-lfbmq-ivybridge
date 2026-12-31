@@ -1259,7 +1259,7 @@ diff --git a/include/linux/sched.h b/include/linux/sched.h
  	unsigned int			wakee_flips;
  	unsigned long			wakee_flip_decay_ts;
  	struct task_struct		*last_wakee;
-@@ -880,15 +881,31 @@
+@@ -880,15 +881,30 @@
  	 * used CPU that may be idle.
  	 */
  	int				recent_used_cpu;
@@ -1268,7 +1268,6 @@ diff --git a/include/linux/sched.h b/include/linux/sched.h
  	int				iowait_cpu;
 +#endif /* !CONFIG_SCHED_ALT */
 +	int				wake_cpu;
-+	int				on_rq;
  
  	int				prio;
  	int				static_prio;
@@ -1292,7 +1291,7 @@ diff --git a/include/linux/sched.h b/include/linux/sched.h
  	struct sched_entity		se;
  	struct sched_rt_entity		rt;
  	struct sched_dl_entity		dl;
-@@ -903,6 +920,7 @@
+@@ -903,6 +919,7 @@
  	unsigned long			core_cookie;
  	unsigned int			core_occupation;
  #endif
@@ -1300,7 +1299,7 @@ diff --git a/include/linux/sched.h b/include/linux/sched.h
  
  #ifdef CONFIG_CGROUP_SCHED
  	struct task_group		*sched_task_group;
-@@ -944,9 +962,13 @@
+@@ -944,9 +961,13 @@
  	const cpumask_t			*cpus_ptr;
  	cpumask_t			*user_cpus_ptr;
  	cpumask_t			cpus_mask;
@@ -1314,7 +1313,7 @@ diff --git a/include/linux/sched.h b/include/linux/sched.h
  
  #ifdef CONFIG_PREEMPT_RCU
  	int				rcu_read_lock_nesting;
-@@ -977,8 +999,10 @@
+@@ -977,8 +998,10 @@
  	struct sched_info		sched_info;
  
  	struct list_head		tasks;
@@ -1325,7 +1324,7 @@ diff --git a/include/linux/sched.h b/include/linux/sched.h
  
  	struct mm_struct		*mm;
  	struct mm_struct		*active_mm;
-@@ -1709,6 +1733,15 @@
+@@ -1709,6 +1732,15 @@
  	return false;
  }
  #endif
@@ -1341,7 +1340,7 @@ diff --git a/include/linux/sched.h b/include/linux/sched.h
  
  #define TASK_REPORT_IDLE	(TASK_REPORT + 1)
  #define TASK_REPORT_MAX		(TASK_REPORT_IDLE << 1)
-@@ -2266,7 +2299,9 @@
+@@ -2266,7 +2298,9 @@
  	return READ_ONCE(task_thread_info(p)->cpu);
  }
  
@@ -1351,7 +1350,7 @@ diff --git a/include/linux/sched.h b/include/linux/sched.h
  
  #else
  
-@@ -2283,7 +2318,11 @@
+@@ -2283,7 +2317,11 @@
  
  static inline bool task_is_runnable(struct task_struct *p)
  {
@@ -1363,7 +1362,7 @@ diff --git a/include/linux/sched.h b/include/linux/sched.h
  }
  
  extern bool sched_task_on_rq(struct task_struct *p);
-@@ -2442,6 +2481,25 @@
+@@ -2442,6 +2480,25 @@
  #endif
  #define this_rq_pinned() (*(unsigned int *)((void *)this_rq_raw() + RQ_nr_pinned))
  
@@ -1389,7 +1388,7 @@ diff --git a/include/linux/sched.h b/include/linux/sched.h
  static inline void __migrate_enable(void)
  {
  	struct task_struct *p = current;
-@@ -2465,8 +2523,17 @@
+@@ -2465,8 +2522,17 @@
  	 * __set_cpus_allowed_ptr(SCA_MIGRATE_ENABLE) doesn't schedule().
  	 */
  	guard(preempt)();
@@ -1407,7 +1406,7 @@ diff --git a/include/linux/sched.h b/include/linux/sched.h
  	/*
  	 * Mustn't clear migration_disabled() until cpus_ptr points back at the
  	 * regular cpus_mask, otherwise things that race (eg.
-@@ -2493,8 +2560,20 @@
+@@ -2493,8 +2559,20 @@
  	}
  
  	guard(preempt)();
