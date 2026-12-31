@@ -10,7 +10,6 @@ Experimental GitHub Actions build of **CachyOS Linux `7.4.0` (`cachyos-7.4.0-5`)
 - Upstream `7.1.x` LFBMQ has an open stability issue ([linux-prjc#122](https://gitlab.com/alfredchen/linux-prjc/-/work_items/122)) reporting random hangs and suspend failures, and this is an untested forward-port onto `7.4`.
 - `CONFIG_SCHED_CLASS_EXT` (`sched_ext` / `scx_lavd`) is disabled under `SCHED_ALT`.
 - Built specifically for **Ivy Bridge** (`i7-3770` etc.) — do **not** install on older CPUs lacking `fsgsbase`/`rdrnd`/`f16c`/`avx`.
-- You can delete this repository anytime under **Settings → Danger Zone → Delete this repository**.
 
 ## Install
 ```bash
